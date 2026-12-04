@@ -6,6 +6,7 @@ class GildedRose {
     private static final int MAX_QUALITY = 50;
     private static final int MIN_QUALITY = 0;
     private static final int QUALITY_CHANGE = 1;
+    private static final int CONJURED_QUALITY_CHANGE = 2;
     private static final int SELL_IN_CHANGE = 1;
     private static final int BACKSTAGE_PASS_FIRST_THRESHOLD = 11;
     private static final int BACKSTAGE_PASS_SECOND_THRESHOLD = 6;
@@ -21,11 +22,15 @@ class GildedRose {
 
     public void updateQuality() {
         for (int i = 0; i < items.length; i++) {
+            int qualityChange = items[i].name.equals(CONJURED)
+                    ? CONJURED_QUALITY_CHANGE
+                    : QUALITY_CHANGE;
+
             if (!items[i].name.equals(AGED_BRIE)
                     && !items[i].name.equals(BACKSTAGE_PASS)) {
                 if (items[i].quality > MIN_QUALITY) {
                     if (!items[i].name.equals(SULFURAS)) {
-                        items[i].quality = items[i].quality - QUALITY_CHANGE;
+                        items[i].quality = Math.max(MIN_QUALITY, items[i].quality - qualityChange);
                     }
                 }
             } else {
@@ -57,7 +62,7 @@ class GildedRose {
                     if (!items[i].name.equals(BACKSTAGE_PASS)) {
                         if (items[i].quality > MIN_QUALITY) {
                             if (!items[i].name.equals(SULFURAS)) {
-                                items[i].quality = items[i].quality - QUALITY_CHANGE;
+                                items[i].quality = Math.max(MIN_QUALITY, items[i].quality - qualityChange);
                             }
                         }
                     } else {

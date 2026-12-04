@@ -88,6 +88,39 @@ class GildedRoseTest {
         assertEquals(9, app.items[0].sellIn);
         assertEquals(50, app.items[0].quality);
     }
+
+    @Test
+    void a_conjured_item_loses_two_quality_points_per_day() {
+        Item[] items = { new Item("Conjured Mana Cake", 10, 20) };
+        GildedRose app = new GildedRose(items);
+
+        app.updateQuality();
+
+        assertEquals(9, app.items[0].sellIn);
+        assertEquals(18, app.items[0].quality);
+    }
+
+    @Test
+    void a_conjured_item_loses_four_quality_points_per_day_after_sell_in_date() {
+        Item[] items = { new Item("Conjured Mana Cake", 0, 20) };
+        GildedRose app = new GildedRose(items);
+
+        app.updateQuality();
+
+        assertEquals(-1, app.items[0].sellIn);
+        assertEquals(16, app.items[0].quality);
+    }
+
+    @Test
+    void a_conjured_item_quality_should_not_be_negative() {
+        Item[] items = { new Item("Conjured Mana Cake", 0, 3) };
+        GildedRose app = new GildedRose(items);
+
+        app.updateQuality();
+
+        assertEquals(-1, app.items[0].sellIn);
+        assertEquals(0, app.items[0].quality);
+    }
    
     @Test 
     void aged_brie_quality_should_increase_by_one_per_day() {
