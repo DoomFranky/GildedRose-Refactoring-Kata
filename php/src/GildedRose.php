@@ -6,6 +6,18 @@ namespace GildedRose;
 
 final class GildedRose
 {
+    private const MAX_QUALITY = 50;
+    private const MIN_QUALITY = 0;
+    private const QUALITY_CHANGE = 1;
+    private const SELL_IN_CHANGE = 1;
+    private const BACKSTAGE_PASS_FIRST_THRESHOLD = 11;
+    private const BACKSTAGE_PASS_SECOND_THRESHOLD = 6;
+    private const EXPIRATION_THRESHOLD = 0;
+    private const AGED_BRIE = 'Aged Brie';
+    private const BACKSTAGE_PASS = 'Backstage passes to a TAFKAL80ETC concert';
+    private const SULFURAS = 'Sulfuras, Hand of Ragnaros';
+    private const CONJURED = 'Conjured Mana Cake';
+
     /**
      * @param Item[] $items
      */
@@ -17,48 +29,48 @@ final class GildedRose
     public function updateQuality(): void
     {
         foreach ($this->items as $item) {
-            if ($item->name != 'Aged Brie' and $item->name != 'Backstage passes to a TAFKAL80ETC concert') {
-                if ($item->quality > 0) {
-                    if ($item->name != 'Sulfuras, Hand of Ragnaros') {
-                        $item->quality = $item->quality - 1;
+            if ($item->name != self::AGED_BRIE and $item->name != self::BACKSTAGE_PASS) {
+                if ($item->quality > self::MIN_QUALITY) {
+                    if ($item->name != self::SULFURAS) {
+                        $item->quality = $item->quality - self::QUALITY_CHANGE;
                     }
                 }
             } else {
-                if ($item->quality < 50) {
-                    $item->quality = $item->quality + 1;
-                    if ($item->name == 'Backstage passes to a TAFKAL80ETC concert') {
-                        if ($item->sellIn < 11) {
-                            if ($item->quality < 50) {
-                                $item->quality = $item->quality + 1;
+                if ($item->quality < self::MAX_QUALITY) {
+                    $item->quality = $item->quality + self::QUALITY_CHANGE;
+                    if ($item->name == self::BACKSTAGE_PASS) {
+                        if ($item->sellIn < self::BACKSTAGE_PASS_FIRST_THRESHOLD) {
+                            if ($item->quality < self::MAX_QUALITY) {
+                                $item->quality = $item->quality + self::QUALITY_CHANGE;
                             }
                         }
-                        if ($item->sellIn < 6) {
-                            if ($item->quality < 50) {
-                                $item->quality = $item->quality + 1;
+                        if ($item->sellIn < self::BACKSTAGE_PASS_SECOND_THRESHOLD) {
+                            if ($item->quality < self::MAX_QUALITY) {
+                                $item->quality = $item->quality + self::QUALITY_CHANGE;
                             }
                         }
                     }
                 }
             }
 
-            if ($item->name != 'Sulfuras, Hand of Ragnaros') {
-                $item->sellIn = $item->sellIn - 1;
+            if ($item->name != self::SULFURAS) {
+                $item->sellIn = $item->sellIn - self::SELL_IN_CHANGE;
             }
 
-            if ($item->sellIn < 0) {
-                if ($item->name != 'Aged Brie') {
-                    if ($item->name != 'Backstage passes to a TAFKAL80ETC concert') {
-                        if ($item->quality > 0) {
-                            if ($item->name != 'Sulfuras, Hand of Ragnaros') {
-                                $item->quality = $item->quality - 1;
+            if ($item->sellIn < self::EXPIRATION_THRESHOLD) {
+                if ($item->name != self::AGED_BRIE) {
+                    if ($item->name != self::BACKSTAGE_PASS) {
+                        if ($item->quality > self::MIN_QUALITY) {
+                            if ($item->name != self::SULFURAS) {
+                                $item->quality = $item->quality - self::QUALITY_CHANGE;
                             }
                         }
                     } else {
-                        $item->quality = $item->quality - $item->quality;
+                        $item->quality = self::MIN_QUALITY;
                     }
                 } else {
-                    if ($item->quality < 50) {
-                        $item->quality = $item->quality + 1;
+                    if ($item->quality < self::MAX_QUALITY) {
+                        $item->quality = $item->quality + self::QUALITY_CHANGE;
                     }
                 }
             }
