@@ -11,8 +11,11 @@ final class GildedRose
     private const QUALITY_CHANGE = 1;
     private const CONJURED_QUALITY_CHANGE = 2;
     private const SELL_IN_CHANGE = 1;
-    private const BACKSTAGE_PASS_FIRST_THRESHOLD = 11;
-    private const BACKSTAGE_PASS_SECOND_THRESHOLD = 6;
+    private const EXPIRATION_QUALITY_MULTIPLIER = 2;
+    private const BACKSTAGE_PASS_LOW_QUALITY_INCREASE_THRESHOLD = 10;
+    private const BACKSTAGE_PASS_LOW_QUALITY_INCREASE = 2;
+    private const BACKSTAGE_PASS_HIGH_QUALITY_INCREASE_THRESHOLD = 5;
+    private const BACKSTAGE_PASS_HIGH_QUALITY_INCREASE = 3;
     private const EXPIRATION_THRESHOLD = 0;
     private const AGED_BRIE = 'Aged Brie';
     private const BACKSTAGE_PASS = 'Backstage passes to a TAFKAL80ETC concert';
@@ -30,55 +33,119 @@ final class GildedRose
     public function updateQuality(): void
     {
         foreach ($this->items as $item) {
-            $qualityChange = $item->name == self::CONJURED
-                ? self::CONJURED_QUALITY_CHANGE
-                : self::QUALITY_CHANGE;
-
-            if ($item->name != self::AGED_BRIE and $item->name != self::BACKSTAGE_PASS) {
-                if ($item->quality > self::MIN_QUALITY) {
-                    if ($item->name != self::SULFURAS) {
-                        $item->quality = max(self::MIN_QUALITY, $item->quality - $qualityChange);
-                    }
-                }
-            } else {
-                if ($item->quality < self::MAX_QUALITY) {
-                    $item->quality = $item->quality + self::QUALITY_CHANGE;
-                    if ($item->name == self::BACKSTAGE_PASS) {
-                        if ($item->sellIn < self::BACKSTAGE_PASS_FIRST_THRESHOLD) {
-                            if ($item->quality < self::MAX_QUALITY) {
-                                $item->quality = $item->quality + self::QUALITY_CHANGE;
-                            }
-                        }
-                        if ($item->sellIn < self::BACKSTAGE_PASS_SECOND_THRESHOLD) {
-                            if ($item->quality < self::MAX_QUALITY) {
-                                $item->quality = $item->quality + self::QUALITY_CHANGE;
-                            }
-                        }
-                    }
-                }
-            }
-
-            if ($item->name != self::SULFURAS) {
-                $item->sellIn = $item->sellIn - self::SELL_IN_CHANGE;
-            }
-
-            if ($item->sellIn < self::EXPIRATION_THRESHOLD) {
-                if ($item->name != self::AGED_BRIE) {
-                    if ($item->name != self::BACKSTAGE_PASS) {
-                        if ($item->quality > self::MIN_QUALITY) {
-                            if ($item->name != self::SULFURAS) {
-                                $item->quality = max(self::MIN_QUALITY, $item->quality - $qualityChange);
-                            }
-                        }
-                    } else {
-                        $item->quality = self::MIN_QUALITY;
-                    }
-                } else {
-                    if ($item->quality < self::MAX_QUALITY) {
-                        $item->quality = $item->quality + self::QUALITY_CHANGE;
-                    }
-                }
-            }
+            $this->updateItem($item);
         }
+    }
+
+    public function updateItem(Item $item): void
+    {
+        if ($item->name == self::SULFURAS) {
+            return;
+        }
+
+        $this->decreaseSellIn($item);
+        $this->updateItemQuality($item);
+        $this->keepQualityWithinBounds($item);
+    }
+
+    public function decreaseSellIn(Item $item): void
+    {
+        $item->sellIn -= self::SELL_IN_CHANGE;
+    }
+
+    public function updateItemQuality(Item $item): void
+    {
+        if ($item->name == self::AGED_BRIE) {
+            $this->updateAgedBrieQuality($item);
+        } elseif ($item->name == self::BACKSTAGE_PASS) {
+            $this->updateBackstagePassQuality($item);
+        } elseif ($item->name == self::CONJURED) {
+            $this->updateConjuredQuality($item);
+        } else {
+            $this->updateRegularItemQuality($item);
+        }
+    }
+
+    public function updateAgedBrieQuality(Item $item): void
+    {
+        if ($item->sellIn > self::EXPIRATION_THRESHOLD) {
+            $this->increaseQuality($item, self::QUALITY_CHANGE);
+        } else {
+            $this->increaseQualityAfterExpiration($item, self::QUALITY_CHANGE);
+        }
+    }
+
+    private function updateBackstagePassQuality(Item $item): void
+    {
+        if ($item->sellIn >= self::EXPIRATION_THRESHOLD) {
+            if ($item->sellIn < self::BACKSTAGE_PASS_HIGH_QUALITY_INCREASE_THRESHOLD) {
+                $this->increaseQuality($item, self::BACKSTAGE_PASS_HIGH_QUALITY_INCREASE);
+            } elseif ($item->sellIn < self::BACKSTAGE_PASS_LOW_QUALITY_INCREASE_THRESHOLD) {
+                $this->increaseQuality($item, self::BACKSTAGE_PASS_LOW_QUALITY_INCREASE);
+            } else {
+                $this->increaseQuality($item, self::QUALITY_CHANGE);
+            }
+        } else {
+            $this->setQualityToMinimum($item);
+        }
+    }
+
+    public function updateConjuredQuality(Item $item): void
+    {
+        if ($item->sellIn > self::EXPIRATION_THRESHOLD) {
+            $this->decreaseQuality($item, self::CONJURED_QUALITY_CHANGE);
+        } else {
+            $this->decreaseQualityAfterExpiration($item, self::CONJURED_QUALITY_CHANGE);
+        }
+    }
+
+    public function updateRegularItemQuality(Item $item): void
+    {
+        if ($item->sellIn > self::EXPIRATION_THRESHOLD) {
+            $this->decreaseQuality($item, self::QUALITY_CHANGE);
+        } else {
+            $this->decreaseQualityAfterExpiration($item, self::QUALITY_CHANGE);
+        }
+    }
+
+    public function increaseQuality(Item $item, int $amount): void
+    {
+        $item->quality += $amount;
+    }
+
+    public function increaseQualityAfterExpiration(Item $item, int $amount): void
+    {
+        $this->increaseQuality($item, $amount * self::EXPIRATION_QUALITY_MULTIPLIER);
+    }
+
+    public function decreaseQuality(Item $item, int $amount): void
+    {
+        $item->quality -= $amount;
+    }
+
+    public function decreaseQualityAfterExpiration(Item $item, int $amount): void
+    {
+        $this->decreaseQuality($item, $amount * self::EXPIRATION_QUALITY_MULTIPLIER);
+    }
+
+    public function setQualityToMinimum(Item $item): void
+    {
+        $item->quality = self::MIN_QUALITY;
+    }
+
+    public function keepQualityWithinBounds(Item $item): void
+    {
+        if ($item->quality > self::MAX_QUALITY) {
+            $this->setQualityToMaximum($item);
+        }
+
+        if ($item->quality < self::MIN_QUALITY) {
+            $this->setQualityToMinimum($item);
+        }
+    }
+
+    public function setQualityToMaximum(Item $item): void
+    {
+        $item->quality = self::MAX_QUALITY;
     }
 }
