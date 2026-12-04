@@ -14,6 +14,7 @@ export class GildedRose {
   private static readonly MAX_QUALITY = 50;
   private static readonly MIN_QUALITY = 0;
   private static readonly QUALITY_CHANGE = 1;
+  private static readonly CONJURED_QUALITY_CHANGE = 2;
   private static readonly SELL_IN_CHANGE = 1;
   private static readonly BACKSTAGE_PASS_FIRST_THRESHOLD = 11;
   private static readonly BACKSTAGE_PASS_SECOND_THRESHOLD = 6;
@@ -31,10 +32,17 @@ export class GildedRose {
 
   updateQuality() {
     for (let i = 0; i < this.items.length; i++) {
+      const qualityChange = this.items[i].name == GildedRose.CONJURED
+        ? GildedRose.CONJURED_QUALITY_CHANGE
+        : GildedRose.QUALITY_CHANGE;
+
       if (this.items[i].name != GildedRose.AGED_BRIE && this.items[i].name != GildedRose.BACKSTAGE_PASS) {
         if (this.items[i].quality > GildedRose.MIN_QUALITY) {
           if (this.items[i].name != GildedRose.SULFURAS) {
-            this.items[i].quality = this.items[i].quality - GildedRose.QUALITY_CHANGE
+            this.items[i].quality = Math.max(
+              GildedRose.MIN_QUALITY,
+              this.items[i].quality - qualityChange
+            )
           }
         }
       } else {
@@ -62,7 +70,10 @@ export class GildedRose {
           if (this.items[i].name != GildedRose.BACKSTAGE_PASS) {
             if (this.items[i].quality > GildedRose.MIN_QUALITY) {
               if (this.items[i].name != GildedRose.SULFURAS) {
-                this.items[i].quality = this.items[i].quality - GildedRose.QUALITY_CHANGE
+                this.items[i].quality = Math.max(
+                  GildedRose.MIN_QUALITY,
+                  this.items[i].quality - qualityChange
+                )
               }
             }
           } else {

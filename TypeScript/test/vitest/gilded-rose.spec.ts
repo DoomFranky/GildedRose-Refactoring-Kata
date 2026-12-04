@@ -24,6 +24,30 @@ describe('Gilded Rose', () => {
     expect(item.quality).toBe(0);
   });
 
+  it('decreases a conjured item quality by two before sell-in', () => {
+    const item = new Item('Conjured Mana Cake', 10, 20);
+    new GildedRose([item]).updateQuality();
+
+    expect(item.sellIn).toBe(9);
+    expect(item.quality).toBe(18);
+  });
+
+  it('decreases a conjured item quality by four after sell-in', () => {
+    const item = new Item('Conjured Mana Cake', 0, 20);
+    new GildedRose([item]).updateQuality();
+
+    expect(item.sellIn).toBe(-1);
+    expect(item.quality).toBe(16);
+  });
+
+  it('does not decrease a conjured item quality below zero', () => {
+    const item = new Item('Conjured Mana Cake', 0, 3);
+    new GildedRose([item]).updateQuality();
+
+    expect(item.sellIn).toBe(-1);
+    expect(item.quality).toBe(0);
+  });
+
   it('increases Aged Brie quality by one before sell-in', () => {
     const item = new Item('Aged Brie', 10, 10);
     new GildedRose([item]).updateQuality();
