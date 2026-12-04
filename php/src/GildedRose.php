@@ -9,6 +9,7 @@ final class GildedRose
     private const MAX_QUALITY = 50;
     private const MIN_QUALITY = 0;
     private const QUALITY_CHANGE = 1;
+    private const CONJURED_QUALITY_CHANGE = 2;
     private const SELL_IN_CHANGE = 1;
     private const BACKSTAGE_PASS_FIRST_THRESHOLD = 11;
     private const BACKSTAGE_PASS_SECOND_THRESHOLD = 6;
@@ -29,10 +30,14 @@ final class GildedRose
     public function updateQuality(): void
     {
         foreach ($this->items as $item) {
+            $qualityChange = $item->name == self::CONJURED
+                ? self::CONJURED_QUALITY_CHANGE
+                : self::QUALITY_CHANGE;
+
             if ($item->name != self::AGED_BRIE and $item->name != self::BACKSTAGE_PASS) {
                 if ($item->quality > self::MIN_QUALITY) {
                     if ($item->name != self::SULFURAS) {
-                        $item->quality = $item->quality - self::QUALITY_CHANGE;
+                        $item->quality = max(self::MIN_QUALITY, $item->quality - $qualityChange);
                     }
                 }
             } else {
@@ -62,7 +67,7 @@ final class GildedRose
                     if ($item->name != self::BACKSTAGE_PASS) {
                         if ($item->quality > self::MIN_QUALITY) {
                             if ($item->name != self::SULFURAS) {
-                                $item->quality = $item->quality - self::QUALITY_CHANGE;
+                                $item->quality = max(self::MIN_QUALITY, $item->quality - $qualityChange);
                             }
                         }
                     } else {

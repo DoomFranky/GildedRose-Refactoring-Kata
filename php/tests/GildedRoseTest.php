@@ -39,6 +39,36 @@ class GildedRoseTest extends TestCase
         $this->assertSame(0, $items[0]->quality);
     }
 
+    public function testConjuredItemLosesTwoQualityPointsBeforeSellIn(): void
+    {
+        $items = [new Item('Conjured Mana Cake', 10, 20)];
+        $gildedRose = new GildedRose($items);
+        $gildedRose->updateQuality();
+
+        $this->assertSame(9, $items[0]->sellIn);
+        $this->assertSame(18, $items[0]->quality);
+    }
+
+    public function testConjuredItemLosesFourQualityPointsAfterSellIn(): void
+    {
+        $items = [new Item('Conjured Mana Cake', 0, 20)];
+        $gildedRose = new GildedRose($items);
+        $gildedRose->updateQuality();
+
+        $this->assertSame(-1, $items[0]->sellIn);
+        $this->assertSame(16, $items[0]->quality);
+    }
+
+    public function testConjuredItemQualityDoesNotFallBelowZero(): void
+    {
+        $items = [new Item('Conjured Mana Cake', 0, 3)];
+        $gildedRose = new GildedRose($items);
+        $gildedRose->updateQuality();
+
+        $this->assertSame(-1, $items[0]->sellIn);
+        $this->assertSame(0, $items[0]->quality);
+    }
+
     public function testAgedBrieIncreasesInQualityBeforeSellIn(): void
     {
         $items = [new Item('Aged Brie', 10, 10)];
