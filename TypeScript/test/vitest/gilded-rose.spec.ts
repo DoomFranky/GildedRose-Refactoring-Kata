@@ -1,9 +1,89 @@
 import { Item, GildedRose } from '@/gilded-rose';
 
 describe('Gilded Rose', () => {
-  it('should foo', () => {
-    const gildedRose = new GildedRose([new Item('foo', 0, 0)]);
-    const items = gildedRose.updateQuality();
-    expect(items[0].name).toBe('fixme');
+  it('decreases a normal item quality by one before sell-in', () => {
+    const item = new Item('+5 Dexterity Vest', 10, 20);
+    new GildedRose([item]).updateQuality();
+
+    expect(item.sellIn).toBe(9);
+    expect(item.quality).toBe(19);
+  });
+
+  it('decreases a normal item quality by two after sell-in', () => {
+    const item = new Item('+5 Dexterity Vest', 0, 20);
+    new GildedRose([item]).updateQuality();
+
+    expect(item.sellIn).toBe(-1);
+    expect(item.quality).toBe(18);
+  });
+
+  it('does not decrease a normal item quality below zero', () => {
+    const item = new Item('+5 Dexterity Vest', 0, 1);
+    new GildedRose([item]).updateQuality();
+
+    expect(item.quality).toBe(0);
+  });
+
+  it('increases Aged Brie quality by one before sell-in', () => {
+    const item = new Item('Aged Brie', 10, 10);
+    new GildedRose([item]).updateQuality();
+
+    expect(item.sellIn).toBe(9);
+    expect(item.quality).toBe(11);
+  });
+
+  it('increases Aged Brie quality by two after sell-in', () => {
+    const item = new Item('Aged Brie', 0, 10);
+    new GildedRose([item]).updateQuality();
+
+    expect(item.sellIn).toBe(-1);
+    expect(item.quality).toBe(12);
+  });
+
+  it('does not increase Aged Brie quality above fifty', () => {
+    const item = new Item('Aged Brie', 10, 50);
+    new GildedRose([item]).updateQuality();
+
+    expect(item.quality).toBe(50);
+  });
+
+  it('increases a backstage pass quality by one when sell-in is above ten', () => {
+    const item = new Item('Backstage passes to a TAFKAL80ETC concert', 11, 20);
+    new GildedRose([item]).updateQuality();
+
+    expect(item.sellIn).toBe(10);
+    expect(item.quality).toBe(21);
+  });
+
+  it('increases a backstage pass quality by two when sell-in is ten', () => {
+    const item = new Item('Backstage passes to a TAFKAL80ETC concert', 10, 20);
+    new GildedRose([item]).updateQuality();
+
+    expect(item.sellIn).toBe(9);
+    expect(item.quality).toBe(22);
+  });
+
+  it('increases a backstage pass quality by three when sell-in is five', () => {
+    const item = new Item('Backstage passes to a TAFKAL80ETC concert', 5, 20);
+    new GildedRose([item]).updateQuality();
+
+    expect(item.sellIn).toBe(4);
+    expect(item.quality).toBe(23);
+  });
+
+  it('drops a backstage pass quality to zero after sell-in', () => {
+    const item = new Item('Backstage passes to a TAFKAL80ETC concert', 0, 20);
+    new GildedRose([item]).updateQuality();
+
+    expect(item.sellIn).toBe(-1);
+    expect(item.quality).toBe(0);
+  });
+
+  it('does not change Sulfuras', () => {
+    const item = new Item('Sulfuras, Hand of Ragnaros', 10, 80);
+    new GildedRose([item]).updateQuality();
+
+    expect(item.sellIn).toBe(10);
+    expect(item.quality).toBe(80);
   });
 });
