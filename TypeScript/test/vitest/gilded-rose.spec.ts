@@ -24,6 +24,13 @@ describe('Gilded Rose', () => {
     expect(item.quality).toBe(0);
   });
 
+  it('caps regular item quality at fifty', () => {
+    const item = new Item('+5 Dexterity Vest', 10, 60);
+    new GildedRose([item]).updateQuality();
+
+    expect(item.quality).toBe(50);
+  });
+
   it('decreases a conjured item quality by two before sell-in', () => {
     const item = new Item('Conjured Mana Cake', 10, 20);
     new GildedRose([item]).updateQuality();
@@ -109,5 +116,19 @@ describe('Gilded Rose', () => {
 
     expect(item.sellIn).toBe(10);
     expect(item.quality).toBe(80);
+  });
+
+  it('uses the normal quality change with one day remaining', () => {
+    const normalItem = new Item('+5 Dexterity Vest', 1, 20);
+    const conjuredItem = new Item('Conjured Mana Cake', 1, 20);
+    const agedBrie = new Item('Aged Brie', 1, 10);
+    new GildedRose([normalItem, conjuredItem, agedBrie]).updateQuality();
+
+    expect(normalItem.sellIn).toBe(0);
+    expect(normalItem.quality).toBe(19);
+    expect(conjuredItem.sellIn).toBe(0);
+    expect(conjuredItem.quality).toBe(18);
+    expect(agedBrie.sellIn).toBe(0);
+    expect(agedBrie.quality).toBe(11);
   });
 });
