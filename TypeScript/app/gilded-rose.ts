@@ -11,6 +11,18 @@ export class Item {
 }
 
 export class GildedRose {
+  private static readonly MAX_QUALITY = 50;
+  private static readonly MIN_QUALITY = 0;
+  private static readonly QUALITY_CHANGE = 1;
+  private static readonly SELL_IN_CHANGE = 1;
+  private static readonly BACKSTAGE_PASS_FIRST_THRESHOLD = 11;
+  private static readonly BACKSTAGE_PASS_SECOND_THRESHOLD = 6;
+  private static readonly EXPIRATION_THRESHOLD = 0;
+  private static readonly AGED_BRIE = 'Aged Brie';
+  private static readonly BACKSTAGE_PASS = 'Backstage passes to a TAFKAL80ETC concert';
+  private static readonly SULFURAS = 'Sulfuras, Hand of Ragnaros';
+  private static readonly CONJURED = 'Conjured Mana Cake';
+
   items: Array<Item>;
 
   constructor(items = [] as Array<Item>) {
@@ -19,46 +31,46 @@ export class GildedRose {
 
   updateQuality() {
     for (let i = 0; i < this.items.length; i++) {
-      if (this.items[i].name != 'Aged Brie' && this.items[i].name != 'Backstage passes to a TAFKAL80ETC concert') {
-        if (this.items[i].quality > 0) {
-          if (this.items[i].name != 'Sulfuras, Hand of Ragnaros') {
-            this.items[i].quality = this.items[i].quality - 1
+      if (this.items[i].name != GildedRose.AGED_BRIE && this.items[i].name != GildedRose.BACKSTAGE_PASS) {
+        if (this.items[i].quality > GildedRose.MIN_QUALITY) {
+          if (this.items[i].name != GildedRose.SULFURAS) {
+            this.items[i].quality = this.items[i].quality - GildedRose.QUALITY_CHANGE
           }
         }
       } else {
-        if (this.items[i].quality < 50) {
-          this.items[i].quality = this.items[i].quality + 1
-          if (this.items[i].name == 'Backstage passes to a TAFKAL80ETC concert') {
-            if (this.items[i].sellIn < 11) {
-              if (this.items[i].quality < 50) {
-                this.items[i].quality = this.items[i].quality + 1
+        if (this.items[i].quality < GildedRose.MAX_QUALITY) {
+          this.items[i].quality = this.items[i].quality + GildedRose.QUALITY_CHANGE
+          if (this.items[i].name == GildedRose.BACKSTAGE_PASS) {
+            if (this.items[i].sellIn < GildedRose.BACKSTAGE_PASS_FIRST_THRESHOLD) {
+              if (this.items[i].quality < GildedRose.MAX_QUALITY) {
+                this.items[i].quality = this.items[i].quality + GildedRose.QUALITY_CHANGE
               }
             }
-            if (this.items[i].sellIn < 6) {
-              if (this.items[i].quality < 50) {
-                this.items[i].quality = this.items[i].quality + 1
+            if (this.items[i].sellIn < GildedRose.BACKSTAGE_PASS_SECOND_THRESHOLD) {
+              if (this.items[i].quality < GildedRose.MAX_QUALITY) {
+                this.items[i].quality = this.items[i].quality + GildedRose.QUALITY_CHANGE
               }
             }
           }
         }
       }
-      if (this.items[i].name != 'Sulfuras, Hand of Ragnaros') {
-        this.items[i].sellIn = this.items[i].sellIn - 1;
+      if (this.items[i].name != GildedRose.SULFURAS) {
+        this.items[i].sellIn = this.items[i].sellIn - GildedRose.SELL_IN_CHANGE;
       }
-      if (this.items[i].sellIn < 0) {
-        if (this.items[i].name != 'Aged Brie') {
-          if (this.items[i].name != 'Backstage passes to a TAFKAL80ETC concert') {
-            if (this.items[i].quality > 0) {
-              if (this.items[i].name != 'Sulfuras, Hand of Ragnaros') {
-                this.items[i].quality = this.items[i].quality - 1
+      if (this.items[i].sellIn < GildedRose.EXPIRATION_THRESHOLD) {
+        if (this.items[i].name != GildedRose.AGED_BRIE) {
+          if (this.items[i].name != GildedRose.BACKSTAGE_PASS) {
+            if (this.items[i].quality > GildedRose.MIN_QUALITY) {
+              if (this.items[i].name != GildedRose.SULFURAS) {
+                this.items[i].quality = this.items[i].quality - GildedRose.QUALITY_CHANGE
               }
             }
           } else {
-            this.items[i].quality = this.items[i].quality - this.items[i].quality
+            this.items[i].quality = GildedRose.MIN_QUALITY
           }
         } else {
-          if (this.items[i].quality < 50) {
-            this.items[i].quality = this.items[i].quality + 1
+          if (this.items[i].quality < GildedRose.MAX_QUALITY) {
+            this.items[i].quality = this.items[i].quality + GildedRose.QUALITY_CHANGE
           }
         }
       }
